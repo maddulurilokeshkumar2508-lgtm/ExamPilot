@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ExamPilot</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .score-progress {
+            width: 100%;
+            height: 12px;
+            appearance: none;
+            border: none;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #cbdedc;
+        }
+
+        .score-progress::-webkit-progress-bar {
+            background: #cbdedc;
+            border-radius: 10px;
+        }
+
+        .score-progress::-webkit-progress-value {
+            background: #087e83;
+            border-radius: 10px;
+        }
+
+        .score-progress::-moz-progress-bar {
+            background: #087e83;
+            border-radius: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <div class="brand">🎓 ExamPilot</div>
+            <span>Student Readiness Assessment</span>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Introduction -->
+
+        <section class="hero">
+
+            <p class="eyebrow">
+                PLAN · PREPARE · PROGRESS
+            </p>
+
+            <h1>
+                How prepared are you<br>
+                for your next exam?
+            </h1>
+
+            <p>
+                Explore your exam readiness based on your
+                study habits, preparation routine and confidence.
+            </p>
+
+        </section>
+
+        <!-- Project Statistics -->
+
+        <div class="stats">
+
+            <div>
+                <strong>250</strong>
+                <span>Survey Responses</span>
+            </div>
+
+            <div>
+                <strong>14</strong>
+                <span>Input Questions</span>
+            </div>
+
+            <div>
+                <strong>5</strong>
+                <span>Readiness Categories</span>
+            </div>
+
+        </div>
+
+        <!-- Prediction Result -->
+
+        <section id="result" aria-live="polite">
+
+            {% if errors %}
+
+            <div class="error">
+
+                <h3>Please check your answers</h3>
+
+                {% for error in errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            {% endif %}
+
+            {% if prediction %}
+
+            <div class="result">
+
+                <p class="eyebrow">
+                    YOUR ESTIMATED READINESS
+                </p>
+
+                <h2>{{ prediction }}</h2>
+
+                <h3>Model Scores by Category</h3>
+
+                {% for item in probabilities %}
+
+                <div class="score">
+
+                    <div class="score-label">
+
+                        <span>{{ item.category }}</span>
+
+                        <strong>{{ item.score }}%</strong>
+
+                    </div>
+
+                    <progress
+                        class="score-progress"
+                        value="{{ item.score }}"
+                        max="100"
+                        aria-label="{{ item.category }}">
+                    </progress>
+
+                </div>
+
+                {% endfor %}
+
+                <p class="note">
+                    These are experimental model scores,
+                    not guaranteed probabilities of exam success.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Student Assessment Form -->
+
+        <form method="POST"
+              action="{{ url_for('home') }}#result">
+
+            {% set groups = [
+
+                (
+                    "Academic Preparation",
+                    features[0:5]
+                ),
+
+                (
+                    "Daily Study Habits",
+                    features[5:11]
+                ),
+
+                (
+                    "Revision and Confidence",
+                    features[11:14]
+                )
+
+            ] %}
+
+            {% for heading, fields in groups %}
+
+            <section class="form-section">
+
+                <h2>{{ heading }}</h2>
+
+                <div class="form-grid">
+
+                    {% for feature in fields %}
+
+                    <div class="field">
+
+                        <label
+                            for="q-{{ features.index(feature) }}">
+
+                            {{ feature }}
+
+                        </label>
+
+                        <select
+                            id="q-{{ features.index(feature) }}"
+                            name="{{ feature }}"
+                            required>
+
+                            <option value="">
+                                Select your answer
+                            </option>
+
+                            {% for option in options[feature] %}
+
+                            <option value="{{ option }}"
+                                {% if answers.get(feature) == option %}
+                                    selected
+                                {% endif %}>
+
+                                {{ option }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            {% endfor %}
+
+            <!-- Action Buttons -->
+
+            <div class="actions">
+
+                <button type="submit">
+                    Analyze My Readiness →
+                </button>
+
+                <a href="{{ url_for('home') }}"
+                   class="reset">
+
+                    Reset Answers
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <!-- Model Information -->
+
+        <section class="disclaimer">
+
+            <h3>About this assessment</h3>
+
+            <p>
+
+                Powered by our previously trained
+                {{ model_name }} model.
+
+                This educational prototype uses a small
+                student survey and has limited predictive
+                accuracy.
+
+                It should not be used to determine academic
+                ability or actual examination results.
+
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer>
+
+        Developed by Madduluri Lokesh Kumar
+
+        <br>
+
+        Machine Learning Internship |
+        Task 12 |
+        Voidmain Technologies
+
+    </footer>
+
+</body>
+
+</html>
